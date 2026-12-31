@@ -22,7 +22,6 @@ package body Awk_Workflow_Conformance is
    procedure Run is
       procedure Require_Case (Index : Positive) is
          Id        : constant String := Awk_Conformance_Cases.Id (Index);
-         Case_File : constant String := Awk_Conformance_Cases.Case_File (Index);
          Expected  : constant String := Awk_Conformance_Cases.Expected_File (Index);
       begin
          Require
@@ -31,14 +30,9 @@ package body Awk_Workflow_Conformance is
                Awk_Conformance_Cases.Manifest_Line (Index)),
             "conformance manifest missing case: " & Id);
          Files.Require_File
-           ("conformance/" & Case_File,
-            "conformance case file missing: " & Case_File);
-         Files.Require_File
            ("conformance/" & Expected,
             "conformance expected file missing: " & Expected);
-         Require
-           (Project_Tools.Release_Checks.File_Length ("conformance/" & Case_File) > 0,
-            "conformance case file is empty: " & Case_File);
+         Require (Awk_Conformance_Cases.Matches_Expected (Index), "unexpected conformance result for " & Id);
          Require
            (Project_Tools.Release_Checks.File_Length ("conformance/" & Expected) > 0,
             "conformance expected file is empty: " & Expected);

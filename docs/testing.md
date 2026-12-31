@@ -3,6 +3,11 @@
 Tests are implemented in the `tests` child Alire crate with AUnit. Test tooling
 is Ada code and is invoked through `awk_workflows`.
 
+The five manifest cases run through `Awk_Conformance_Cases` in memory.
+The Ada harness supplies input records, a virtual append target and simulated
+command output. It compares each result with the corresponding expected file.
+The separate process tests read real program files to exercise `-f` handling.
+
 The primary suite is `awk_tests_main`. It exercises:
 
 Subsystem-focused AUnit packages live alongside the aggregate suite. Shared

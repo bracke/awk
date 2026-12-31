@@ -11,10 +11,14 @@ package Awk_Conformance_Cases is
    --  @param Index Case index in the registry.
    --  @return Compatibility status for the case.
 
-   function Case_File (Index : Positive) return String
+   function Case_Name (Index : Positive) return String
      with Pre => Index <= Case_Count;
    --  @param Index Case index in the registry.
-   --  @return Program file path relative to tests/conformance.
+   --  @return In-memory case name in the manifest.
+
+   function Matches_Expected (Index : Positive) return Boolean
+     with Pre => Index <= Case_Count;
+   --  Run the case through the Ada CLI with simulated files and command output.
 
    function Expected_File (Index : Positive) return String
      with Pre => Index <= Case_Count;

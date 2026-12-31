@@ -65,19 +65,15 @@ package body Awk_Tests.Compatibility is
 
       procedure Require_Case (Index : Positive) is
          Id        : constant String := Awk_Conformance_Cases.Id (Index);
-         Case_File : constant String := Awk_Conformance_Cases.Case_File (Index);
          Expected  : constant String := Awk_Conformance_Cases.Expected_File (Index);
       begin
          Assert
            (Project_Tools.Text.Contains
               (Manifest, Awk_Conformance_Cases.Manifest_Line (Index)),
             "manifest contains " & Id);
-         Assert (Project_Tools.Files.File_Exists ("conformance/" & Case_File),
-                 "case file exists for " & Id);
          Assert (Project_Tools.Files.File_Exists ("conformance/" & Expected),
                  "expected file exists for " & Id);
-         Assert (Fixtures.Read_Text_File ("conformance/" & Case_File) /= "",
-                 "case file is non-empty for " & Id);
+         Assert (Awk_Conformance_Cases.Matches_Expected (Index), "unexpected conformance result for " & Id);
          Assert (Fixtures.Read_Text_File ("conformance/" & Expected) /= "",
                  "expected file is non-empty for " & Id);
       end Require_Case;
