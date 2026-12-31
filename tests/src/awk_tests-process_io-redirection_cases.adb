@@ -1,3 +1,5 @@
+with Ada.Strings.Unbounded;
+
 with AUnit.Assertions;
 
 with Awk_Tests.Process_Support;
@@ -8,6 +10,17 @@ package body Awk_Tests.Process_IO.Redirection_Cases is
    use AUnit.Assertions;
    use Awk_Tests.Process_Support;
 
+   --  Path as an awk program's string holds it: a backslash, which separates
+   --  folders on Windows, begins an escape there and is written twice.
+   function Quoted (Path : String) return String is
+      Result : Ada.Strings.Unbounded.Unbounded_String;
+   begin
+      for Letter of Path loop
+         Ada.Strings.Unbounded.Append (Result, (if Letter = '\' then "\\" else [1 => Letter]));
+      end loop;
+      return Ada.Strings.Unbounded.To_String (Result);
+   end Quoted;
+
    procedure Test_Process_Redirection (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Temp   : constant String := Fresh_Process_Temp_Dir ("redir");
@@ -15,7 +28,7 @@ package body Awk_Tests.Process_IO.Redirection_Cases is
       Args   : constant Process_Arguments :=
         Arguments
           ([Argument ("--color=always"),
-            Argument ("BEGIN { print ""saved"" > """ & Target & """ }")]);
+            Argument ("BEGIN { print ""saved"" > """ & Quoted (Target) & """ }")]);
    begin
       Write_Text_File (Target, "old" & LF & "content" & LF);
 
@@ -44,8 +57,8 @@ package body Awk_Tests.Process_IO.Redirection_Cases is
         Arguments
           ([Argument ("--color=always"),
             Argument
-              ("BEGIN { print ""first"" >> """ & Target
-               & """; print ""second"" >> """ & Target & """ }")]);
+              ("BEGIN { print ""first"" >> """ & Quoted (Target)
+               & """; print ""second"" >> """ & Quoted (Target) & """ }")]);
    begin
       Write_Text_File (Target, "existing" & LF);
 
@@ -81,7 +94,7 @@ package body Awk_Tests.Process_IO.Redirection_Cases is
            Arguments
              ([Argument
                  ("BEGIN { print ""x"" " & Operator
-                  & " """ & Target & """; print ""after"" }")]);
+                  & " """ & Quoted (Target) & """; print ""after"" }")]);
       begin
          declare
             Result : constant Captured_Process := Run_Awk_Err_To_Out (Args);
